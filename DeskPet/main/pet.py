@@ -1,9 +1,18 @@
 import sys
 from pathlib import Path
-from PyQt6.QtWidgets import QApplication,QWidget,QLabel,QMenu
-from PyQt6.QtCore import Qt,QTimer,QPoint,QSize
+from PyQt6.QtWidgets import QApplication,QWidget,QLabel,QMenu,QMessageBox
+from PyQt6.QtCore import Qt,QTimer,QPoint,QSize,QThread,pyqtSignal
 from PyQt6.QtGui import QMovie,QImageReader,QAction,QIcon
-root=Path(__file__).resolve().parent.parent
+if hasattr(sys, '_MEIPASS'):                        
+    root = Path(sys._MEIPASS)
+else:                                               
+    root = Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(root))
+from weather.weather_robot import timeweather
+EXIT_ICON=str(root/'icon'/'exit.png')
+PLAY_ICON=str(root/'icon'/'play.png')
+SEARCH_ICON=str(root/'icon'/'search.png')
+WALK_ICON=str(root/"icon"/'walk.png')
 IDLE_GIF=str(root/'movie'/'idle.gif')
 PRESS_GIF=str(root/'movie'/'press.gif')
 PLAY_GIF=str(root/'movie'/'play.gif')
@@ -11,7 +20,22 @@ HIGH_GIF=str(root/'movie'/'high.gif')
 LOW_GIF=str(root/'movie'/'low.gif')
 DRAG_GIF =str(root/'movie'/'drag.gif')
 STRIK_GIF=str(root/'movie'/'strik.gif')
+oneday_URL='https://www.weather.com.cn/weather1d/101180801.shtml'
 SCALE=0.3
+
+class WeatherWorker(QThread):
+    ok=pyqtSignal(dict)
+    no=pyqtSignal(str)
+    def __init__(self,url,parent=None):
+        super().__init__(parent)
+        self.url=url
+    def run(self):
+        try:
+            self.ok.emit(timeweather(self.url))
+        except Exception as e:
+            self.no.emit(f'{e}')
+
+
 class DeskPet(QWidget):
     def __init__(self):
         super().__init__()
@@ -21,7 +45,10 @@ class DeskPet(QWidget):
             Qt.WindowType.Tool
             
         )
+        
         self.LIKE_NUM=0
+        self.weather={}
+        self.weatherworker=None
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.moved=False
         self.SIZE=self.get_size(IDLE_GIF)
@@ -112,7 +139,7 @@ class DeskPet(QWidget):
             self.move(e.globalPosition().toPoint()-self.drag_pos)
 #松开
     def mouseReleaseEvent(self, e):
-        if e.button==Qt.MouseButton.LeftButton and self.move is not True:
+        if e.button()==Qt.MouseButton.LeftButton and self.moved is not True and self.state!='press':
             self.state='idle'
             self.back_to_idle()
 
@@ -123,11 +150,11 @@ class DeskPet(QWidget):
 
 # 右键
     def contextMenuEvent(self, e):
-        cmenu=QMenu()
-        play_Action=QAction('看手机',self)
-        check_Action=QAction('查询好感',self)
-        walk_Action=QAction('移动',self)
-        exit_Action=QAction('退出',self)
+        cmenu=QMenu(self) 
+        play_Action=QAction(QIcon(PLAY_GIF),'看手机',self)
+        check_Action=QAction(QIcon(SEARCH_ICON),'查询好感',self)
+        walk_Action=QAction(QIcon(WALK_ICON),'移动',self)
+        exit_Action=QAction(QIcon(EXIT_ICON),'退出',self)
         cmenu.addAction(play_Action)
         cmenu.addAction(check_Action)
         cmenu.addAction(walk_Action)
@@ -168,6 +195,8 @@ class DeskPet(QWidget):
         self.move_timer.start()
         self.change_gif(IDLE_GIF)#散步gif
         
+        
+        
     def walking (self):
         self.position=self.frameGeometry().topLeft()
         if self.position.x()!=0 and self.position.x()>0:
@@ -188,9 +217,20 @@ class DeskPet(QWidget):
         self.cheet_label.show()
         self.cheet_timer.start(2000)
 
+    def weather_refresh(self):
+        if self.weatherworker is not None and self.weatherworker.isRunning():
+            return
+        self.weatherworker = WeatherWorker(oneday_URL)
+        self.weatherworker.ok.connect(self.weather_date_ok)
+        self.weatherworker.no.connect(self.weather_date_no)
+        self.weatherworker.start()
 
+    def weather_date_ok(self, data):
+        self.weather = data
+        self.say(f"今天{data.get('温度')}度")
 
-
+    def weather_date_no(self, msg):
+        self.say(f"天气没查到…{msg}")
 
         
 def main():
