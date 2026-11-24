@@ -11,7 +11,7 @@ if hasattr(sys, '_MEIPASS'):
 else:                                               
     root = Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(root))
-from weather.weather_robot import timeweather
+from weather_robot import timeweather
 
 EXIT_ICON=str(root/'icon'/'exit.png')
 PLAY_ICON=str(root/'icon'/'play.png')
