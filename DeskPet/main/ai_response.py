@@ -25,7 +25,7 @@ API_KEY=os.environ.get("DEEPSEEK_API_KEY","")
 API_URL="https://api.deepseek.com/chat/completions"
 def ask_api(messages,max_tokens=10000,temperature=1.3,timeout=20):
     if not API_KEY:
-        raise RuntimeError("未设置环境")
+        raise RuntimeError("未设置环境,请前往设置搜索环境变量，配置DEEPSEEK_API_KEY+个人密钥")
     body=json.dumps({
         'temperature':temperature,
         'max_tokens':max_tokens,
