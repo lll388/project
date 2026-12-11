@@ -1,0 +1,28 @@
+{%extends 'base.html'%}
+
+{%block title%}登录- 我的博客{%endblock%}
+
+{%block content%}
+<div class="card">
+    <h1>登录</h1>
+
+    <form method="post">
+        {%csrf_token%}
+        {%if form.non_field_errors%}
+            <div class="error">{{form.non_field_errors}}</div>
+        {%endif%}
+        {%for field in form %}
+            <div>
+                {{field.label_tag}}
+                {{field}}
+                {%for error in field.errors%}
+                    <p style="color:red">{{error}}</p>
+                {%endfor%}
+            </div>
+        {%endfor%}
+        <input type="hidden" name="next" value="{{next}}">
+        <button type="submit">登录</button>
+    </form>
+</div>
+    <p> 还没有账号?<a href="{%url 'blog:register'}"> 点击注册</a> </p>
+{%endblock%}

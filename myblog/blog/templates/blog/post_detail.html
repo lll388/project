@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{%block title%}{{post.title}}-我的博客{%endblock%}
+
+{%block content%}
+    {%if user == post.author %}
+        <p>
+            <a class="btn btn-outline" href="{%url 'blog:post_update' post.pk%}">编辑</a>
+            <a class="btn btn-danger" href="{%url 'blog:post_delete' post.pk%}">删除</a>
+        </p>
+    {%endif%}
+    <article class="card">
+        <h1>{{post.title}}{%if not post.is_published%}(草稿){%endif%}</h1>
+        <p class="post-meta">
+            作者： {{posts.author.username}}
+            {%if post.category%}
+                |分类:<a href="{{post.category.get_absolute_url}}">{{post.category.name}}</a>
+            {%endif%}
+            |发布于{{post.created_at|date:'Y-m-d H:i'}}
+            {%if post.updated_at|date:'YmdHi' != post.created_at|date:'YmdHi'%}
+                |更新于{{post.updated_at|date:'Y-m-d H:i'}}
+            {%endif%}
+            </p>
+            <div>
+                {{post.content|linebreaks}}
+            </div>
+    </article>
+
+    <section id="comments" class="card">
+        <h2>评论({{comments|length}})</h2>
+
+        {%for comment in comments%}
+            <div>
+                <p>
+                    <strong>{{comment.author.username}}</strong>
+                    ·{{comment.create_at|date:'Y-m-d'}}
+                    {%if user == comment.author or user == post.author%}
+                        ·<a  class="btn btn-danger" href="{%url 'blog:comment_delete' comment.pk%}">删除</a>
+                    {%endif%}
+                </p>
+                {{comment.content|linebreaks}}
+            </div>
+        {%empty%}
+            <p>还没有评论</p>
+        {%endfor%}
+
+        {%if post.is_published%}
+            {%if user.is_authenticated%}
+                <h3>发表评论</h3>
+                <form method="post" action="{% url 'blog:add_comment' post.pk%}">
+                    {%csrf_token%}
+                    {{comment_form.content}}
+                    <button type="submit">提交评论</button>
+                </form>
+            {%else%}
+                <p>
+                    <a href="{%url 'blog:login'%}?next={{request.path}}">登录</a>后才能评论
+                </p>
+            {%endif%}
+        {%endif%}
+    </section>
+                <p><a href="{%url 'blog:post_list'%}">&larr;返回列表  </a></p>
+{%endblock%}

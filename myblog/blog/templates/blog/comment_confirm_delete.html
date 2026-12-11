@@ -1,0 +1,15 @@
+{%extends "base.html"%}
+
+{%block title%}删除评论-我的博客{%endblock%}
+
+{% block content%}
+    <h1>确认删除评论</h1>
+    <blockquote>{{object.content|linebreaks}}</blockquote>
+    <p>确定要删除吗？此操作无法撤销</p>
+
+    <form method="post">
+        {%csrf_token%}
+        <button type="submit">确认删除</button>
+        <a href="{{object.post.get_absolute_url}}#comments">取消</a>
+    </form>
+{%endblock%}

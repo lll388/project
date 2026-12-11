@@ -1,0 +1,20 @@
+{%extends 'base.html'%}
+
+{%block title%}我的文章 -我的博客{%endblock%}
+
+{%block content%}
+    <h1>我的文章</h1>
+    <ul>
+        {%for post in posts%}
+            <li>
+                <a href="{{post.get_absolute_url}}">{{post.title}}</a>
+                {%if not post.is_published%}(草稿){%endif%}
+                |{{post.create_at|date:"Y-m-d"}}
+                |<a href="{%url 'blog:post_update' post.pk%}">编辑</a>
+                |<a href="{%url 'blog:post_delete' post.pk%}">删除</a>
+            </li>
+        {%empty%}
+            <li>你还没有写过文章</li>
+        {%endfor%}
+    </ul>
+{%endblock%}

@@ -1,6 +1,6 @@
 from django.db import models
 from django.conf import settings
-
+from django.urls import reverse
 class Category(models.Model):
     name=models.CharField('分类名',max_length=200,unique=True)
 
@@ -10,9 +10,11 @@ class Category(models.Model):
         ordering=['name']
     def __str__(self):
         return self.name
+    def get_absolute_url(self):
+        return reverse('blog:category_posts',args=[self.pk])
 class Post(models.Model):
     title=models.CharField('标题',max_length=200)
-    context=models.TextField('正文')
+    content=models.TextField('正文')
     author=models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -29,13 +31,16 @@ class Post(models.Model):
     )
     is_published=models.BooleanField('是否发布',default=False)
     created_at=models.DateTimeField('创建时间 ',auto_now_add=True)
-    upadted_at=models.DateTimeField('更新时间',auto_now=True)
+    updated_at=models.DateTimeField('更新时间',auto_now=True)
     class Meta :
         verbose_name='文章'
         verbose_name_plural='文章 '
         ordering=['-created_at']
     def __str__(self):
         return self.title
+    def get_absolute_url(self):
+        return reverse('blog:post_detail',args=[self.pk]
+                       )
 class Comment(models.Model):
     post=models.ForeignKey(
         Post,

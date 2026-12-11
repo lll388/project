@@ -1,0 +1,27 @@
+{%extends "base.html"%}
+{%block title%}
+{%if object%}编辑文章 
+{%else%}写文章
+{%endif%}- 我的博客{%endblock%}
+{%block content%}
+<div class="card">
+    <h1>{%if object%}编辑文章{%else%} 写文章{%endif%}</h1>
+    <form method="post">
+        {%csrf_token%}
+        {%if form.non_field_errors%}
+            <div class="error">{{form.non_field_errors}}</div>
+        {%endif%}
+        {%for field in form%}
+            <div>
+                {{field.label_tag}}
+                {{field}}
+                {%for error in field.errors%}
+                    <p style="color: red;">{{error}}</p>
+                {%endfor%}
+            </div>
+        {%endfor%}
+        <button type="'submit">保存</button>
+        <a  class="btn btn-outline" href="{%url 'blog:post_list'%}">取消</a> 
+    </form>
+</div>
+{%endblock%}   

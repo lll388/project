@@ -1,0 +1,53 @@
+{%extends "base.html"%}
+
+{%block title%}
+    {%if category%}{{category.name}}{%else%}全部文章 {%endif%}-我的博客
+{%endblock%}
+
+{%block content%}
+    <h1>
+        {%if category%}分类:{{category.name}}{%else%}全部文章{%endif%}
+    </h1>
+
+    <div class="layout">
+        <div class="main-col">
+            <form class="search-form" method="get" action="{% url 'blog:post_list' %}">
+                {{search_form.q}}
+                <button type="submit">搜索</button>
+            </form>
+            {%if request.GET.q%}
+                <p>搜索({{request.GET.q}})的结果:共{{paginator.count}}篇.
+                    <a href="{% url 'blog:post_list' %}">清除搜索</a></p>
+            {%endif%}
+
+            {%for post in posts %}
+                    <article class="card">
+                        <h2><a href="{{post.get_absolute_url}}">{{post.title}}</a></h2>
+                        <p class="post-meta">
+                            作者:{{post.author.username}}
+                            {%if post.category%}
+                                |分类:<a href="{{post.category.get_absolute_url}}">{{post.category.name}}</a>
+                            {%endif%}
+                            |{{post.created_at|date:'Y-m-d H:i'}}
+                        </p>
+                        <p class="post-excerpt">{{post.content|truncatechars:100}}</p>
+                    </article>
+            {%empty%}
+                <p>{%if request.GET.q%} 没有找到相关文章{%else%}还没有文章.{%endif%}</p>
+            {%endfor%}
+
+            {%include 'pagination.html'%}
+        </div>
+
+        <aside class="sidebar card">
+                <h2>分类</h2>
+                <ul>
+                    {%for c in categories%}
+                        <li><a href="{{c.get_absolute_url}}">{{c.name}}</a></li>
+                    {%empty%}
+                        <li>暂无分类</li>
+                    {%endfor%}
+                </ul>
+        </aside>
+    </div>
+{%endblock%}
